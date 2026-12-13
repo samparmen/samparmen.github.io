@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://samparmen.github.io/sitemap.xml

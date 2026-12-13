@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAM-pärmen – färdig arbetsmiljöpärm på 10 minuter</title>
+<meta name="claude:search" content="Svensk landningssida och generator för en SAM-pärm, systematiskt arbetsmiljöarbete enligt AFS 2023:1. Besökaren svarar på frågor om sitt företag i ett formulär i fyra steg och får en förhandsvisning av en färdig arbetsmiljöpärm med policy, rutiner, riskbedömning och årlig uppföljning. Ren grön och vit design med en betalvägg för resten av pärmen.">
+
+<meta name="description" content="Svara på några frågor och få en färdig SAM-pärm enligt AFS 2023:1: arbetsmiljöpolicy, rutiner, uppgiftsfördelning, riskbedömning med handlingsplan och årlig uppföljning.">
+<style>
+:root{--ink:#1d2433;--muted:#5d6678;--line:#e3e6ec;--bg:#f6f7f9;--card:#fff;--accent:#1f6f5c;--accent2:#e8f3ef;--warn:#9a5b00}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--accent)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--card);border-bottom:1px solid var(--line);padding:56px 0 40px}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em}
+.hero p.lead{font-size:18px;color:var(--muted);margin:0 0 22px;max-width:640px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.badge{background:var(--accent2);color:var(--accent);font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 22px;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.secondary{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+section{padding:36px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:0 0 6px;font-size:16px}
+a.card{text-decoration:none;color:var(--ink)}a.card:hover{border-color:var(--accent)}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+h2{font-size:24px;margin:0 0 16px;letter-spacing:-.01em}
+/* wizard */
+#wizard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+.step{display:none}.step.active{display:block}
+.progress{height:6px;background:var(--line);border-radius:99px;margin-bottom:22px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .25s}
+label.q{display:block;font-weight:600;margin:18px 0 6px}
+.hint{font-size:13.5px;color:var(--muted);margin:-2px 0 6px}
+input[type=text],input[type=number],select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:15.5px;font-family:inherit;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.chk{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;font-size:15px}
+.chk input{margin-top:4px}
+.chk:has(input:checked){border-color:var(--accent);background:var(--accent2)}
+.nav{display:flex;justify-content:space-between;margin-top:26px;gap:10px}
+.err{color:#b3261e;font-size:14px;margin-top:8px;min-height:1em}
+/* document */
+#result{display:none}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:18px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:6px;padding:48px 56px;font-family:Georgia,"Times New Roman",serif;font-size:15px}
+.doc h1{font-size:26px;margin:0 0 4px}
+.doc h2{font-size:20px;margin:36px 0 10px;padding-top:18px;border-top:2px solid var(--ink);font-family:system-ui,sans-serif}
+.doc h3{font-size:16px;margin:20px 0 6px;font-family:system-ui,sans-serif}
+.doc table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13.5px;font-family:system-ui,sans-serif}
+.doc th,.doc td{border:1px solid #bfc5cf;padding:6px 8px;vertical-align:top;text-align:left}
+.doc th{background:#eef0f3}
+.doc .meta{color:#555;font-size:13px;font-family:system-ui,sans-serif}
+.doc .ref{color:#666;font-size:12.5px;font-family:system-ui,sans-serif}
+.doc .sign{display:flex;gap:40px;margin-top:22px;font-family:system-ui,sans-serif;font-size:13px}
+.doc .sign div{flex:1;border-top:1px solid #333;padding-top:4px}
+.locked{position:relative;max-height:520px;overflow:hidden}
+.locked::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,0) 0,rgba(255,255,255,.85) 45%,#fff 75%)}
+.paywall{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:26px;margin:-120px auto 30px;position:relative;z-index:3;max-width:640px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.paywall .price{font-size:30px;font-weight:800;margin:4px 0 0}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px;text-align:left}
+.tier{border:1.5px solid var(--line);border-radius:12px;padding:16px}.tier.pro{border-color:var(--accent);background:var(--accent2)}
+.tier ul{display:block;padding-left:18px;font-size:14px}
+.paywall ul{text-align:left;display:inline-block;margin:10px 0 18px;padding-left:20px;color:var(--muted)}
+footer{color:var(--muted);font-size:13px;padding:40px 0 60px;border-top:1px solid var(--line);margin-top:30px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.faq summary{font-weight:600;cursor:pointer}
+@page{size:A4;margin:18mm}
+@media print{
+  body{background:#fff}
+  header.hero,section.marketing,#wizard,.toolbar,footer,.paywall,.noprint{display:none!important}
+  #result{display:block!important}
+  .doc{border:0;padding:0;font-size:11.5pt}
+  .doc h2{page-break-before:always;border-top:0}
+  .doc h2.first{page-break-before:avoid}
+  .locked{max-height:none;overflow:visible}.locked::after{display:none}
+  tr{page-break-inside:avoid}
+}
+@media (max-width:600px){.doc{padding:24px 18px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="badges"><span class="badge">Enligt AFS 2023:1</span><span class="badge">Klar på 10 minuter</span><span class="badge">Word + PDF</span></div>
+    <h1>Din färdiga SAM-pärm – anpassad efter ditt företag</h1>
+    <p class="lead">Alla arbetsgivare måste ha en skriftlig riskbedömning. Har du 10 anställda eller fler ska även policy, rutiner, uppgiftsfördelning och årlig uppföljning finnas på papper. Svara på några frågor så skriver vi pärmen åt dig.</p>
+    <a class="btn" href="#wizard" onclick="startWizard()">Skapa min pärm – gratis förhandsvisning</a>
+  </div>
+</header>
+
+<section class="marketing">
+  <div class="wrap">
+    <h2>Det här ingår</h2>
+    <div class="grid3">
+      <div class="card"><h3>Arbetsmiljöpolicy</h3><p>Skriven för din bransch och storlek (7 §).</p></div>
+      <div class="card"><h3>Rutiner & årshjul</h3><p>När, hur och vem – för hela det systematiska arbetet (8 §).</p></div>
+      <div class="card"><h3>Uppgiftsfördelning</h3><p>Färdig blankett att signera (9 § och bilaga 1).</p></div>
+      <div class="card"><h3>Riskbedömning + handlingsplan</h3><p>Förifylld med vanliga risker i din bransch (11 och 13 §).</p></div>
+      <div class="card"><h3>OSA, kränkande särbehandling, krisstöd</h3><p>Rutiner enligt AFS 2023:2.</p></div>
+      <div class="card"><h3>Årlig uppföljning</h3><p>Checklista som visar att arbetet fungerar (14 §).</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div id="wizard">
+      <div class="progress"><div id="bar"></div></div>
+
+      <div class="step active" data-step="0">
+        <h2>1. Om företaget</h2>
+        <label class="q" for="f_namn">Företagets namn</label>
+        <input type="text" id="f_namn" placeholder="t.ex. Salong Sax AB">
+        <label class="q" for="f_ort">Ort</label>
+        <input type="text" id="f_ort" placeholder="t.ex. Örebro">
+        <label class="q" for="f_bransch">Bransch</label>
+        <select id="f_bransch"></select>
+        <label class="q" for="f_anst">Antal anställda (inklusive dig själv om du är anställd i bolaget)</label>
+        <input type="number" id="f_anst" min="1" max="250" value="5">
+      </div>
+
+      <div class="step" data-step="1">
+        <h2>2. Ansvar och samverkan</h2>
+        <label class="q" for="f_vd">Namn på den som är ytterst ansvarig (VD/ägare)</label>
+        <input type="text" id="f_vd" placeholder="t.ex. Anna Andersson">
+        <label class="q" for="f_chef">Finns det arbetsledare eller chefer under dig?</label>
+        <select id="f_chef"><option value="nej">Nej, jag leder arbetet själv</option><option value="ja">Ja</option></select>
+        <div id="chefWrap" style="display:none">
+          <label class="q" for="f_chefnamn">Namn och roll på chef/arbetsledare</label>
+          <input type="text" id="f_chefnamn" placeholder="t.ex. Erik Berg, platschef">
+        </div>
+        <label class="q" for="f_so">Finns det ett skyddsombud?</label>
+        <p class="hint">Krävs från 5 anställda. Annars samverkar du direkt med de anställda.</p>
+        <select id="f_so"><option value="nej">Nej</option><option value="ja">Ja</option><option value="regional">Regionalt skyddsombud via facket</option></select>
+        <div id="soWrap" style="display:none">
+          <label class="q" for="f_soname">Skyddsombudets namn</label>
+          <input type="text" id="f_soname">
+        </div>
+        <label class="q" for="f_fhv">Företagshälsovård</label>
+        <input type="text" id="f_fhv" placeholder="Namn på leverantör, eller lämna tomt om ni inte har avtal">
+        <label class="q" for="f_apt">Hur ofta har ni arbetsplatsträff/personalmöte?</label>
+        <select id="f_apt"><option>varje vecka</option><option>varannan vecka</option><option selected>en gång i månaden</option><option>en gång per kvartal</option></select>
+        <label class="q" for="f_uppf">Vilken månad gör ni den årliga uppföljningen?</label>
+        <select id="f_uppf"></select>
+      </div>
+
+      <div class="step" data-step="2">
+        <h2>3. Hur ser arbetet ut?</h2>
+        <p class="hint">Kryssa i det som stämmer. Det styr vilka risker och rutiner som tas med.</p>
+        <div class="checks" id="riskChecks"></div>
+      </div>
+
+      <div class="step" data-step="3">
+        <h2>4. Klart!</h2>
+        <p>Vi har allt vi behöver. Klicka nedan för att skapa pärmen. Du ser de första delarna direkt, gratis.</p>
+        <p class="hint">Uppgifterna stannar i din webbläsare och skickas inte till någon server.</p>
+      </div>
+
+      <div class="err" id="err"></div>
+      <div class="nav">
+        <button class="btn secondary" id="prev" onclick="go(-1)">Tillbaka</button>
+        <button class="btn" id="next" onclick="go(1)">Nästa</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="result">
+  <div class="wrap">
+    <div class="toolbar noprint">
+      <button class="btn" id="dlWord" onclick="downloadWord()">Ladda ner Word</button>
+      <button class="btn secondary" id="dlPdf" onclick="window.print()">Skriv ut / spara som PDF</button>
+      <button class="btn secondary" onclick="editAnswers()">Ändra svar</button>
+    </div>
+    <div id="docOut"></div>
+  </div>
+</section>
+
+<section class="marketing">
+  <div class="wrap">
+    <h2>Branschanpassade pärmar</h2>
+    <div class="grid3">
+      <a class="card" href="bransch-frisor.html"><h3>Frisör och skönhet</h3></a>
+      <a class="card" href="bransch-bygg.html"><h3>Bygg och hantverk</h3></a>
+      <a class="card" href="bransch-restaurang.html"><h3>Restaurang och café</h3></a>
+      <a class="card" href="bransch-butik.html"><h3>Butik och handel</h3></a>
+      <a class="card" href="bransch-stad.html"><h3>Städ och fastighet</h3></a>
+      <a class="card" href="bransch-kontor.html"><h3>Kontor och IT</h3></a>
+      <a class="card" href="bransch-transport.html"><h3>Transport och bud</h3></a>
+      <a class="card" href="bransch-vard.html"><h3>Vård och omsorg</h3></a>
+    </div>
+  </div>
+</section>
+
+<section class="marketing faq">
+  <div class="wrap">
+    <h2>Vanliga frågor</h2>
+    <details><summary>Måste jag ha en SAM-pärm om jag har färre än 10 anställda?</summary><p>Riskbedömningen och handlingsplanen för åtgärder som inte görs direkt ska alltid vara skriftliga, oavsett storlek (AFS 2023:1, 11 och 13 §). Från 10 anställda ska även policy, rutiner, uppgiftsfördelning och årlig uppföljning vara skriftliga.</p></details>
+    <details><summary>Är pärmen godkänd av Arbetsmiljöverket?</summary><p>Arbetsmiljöverket godkänner inga mallar. Pärmen är byggd efter föreskrifterna och ger dig en komplett grund, men du ansvarar för att den stämmer med hur det faktiskt ser ut hos er och att arbetet görs i praktiken.</p></details>
+    <details><summary>Vad händer med mina uppgifter?</summary><p>Svaren behandlas i din webbläsare. Vi sparar inga företagsuppgifter på någon server.</p></details>
+      <p style="margin-top:18px">Guider: <a href="guide-vad-ar-sam.html">Vad är SAM?</a> · <a href="guide-riskbedomning-mall.html">Riskbedömning – mall och exempel</a> · <a href="guide-infor-inspektion.html">Checklista inför inspektion</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    SAM-pärmen är ett hjälpmedel och ersätter inte juridisk rådgivning. Hänvisningar avser Arbetsmiljöverkets föreskrifter AFS 2023:1 och AFS 2023:2 samt arbetsmiljölagen (1977:1160).
+  </div>
+</footer>
+
+<script>
+/* ===== Configuration ===== */
+const PAYMENT_URL = "";     // Stripe Payment Link, Pärmen 995 kr
+const PAYMENT_URL_PRO = ""; // Stripe Payment Link, Trygg 1 995 kr/år
+const UNLOCK_KEY = "sam_unlocked";
+let unlocked = false;
+try { unlocked = new URLSearchParams(location.search).get("betald") === "1" || localStorage.getItem(UNLOCK_KEY) === "1"; if (unlocked) localStorage.setItem(UNLOCK_KEY, "1"); } catch(e) {}
+
+const MONTHS = ["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"];
+
+/* Situational risk factors (answered in step 3) */
+const FACTORS = [
+  {id:"lyft", label:"Tunga lyft eller många tunga moment", risk:"Belastningsskador av tunga lyft och upprepade moment", serious:false, action:"Använd lyfthjälpmedel/kärra, dela upp bördor, gå igenom lyftteknik vid introduktion."},
+  {id:"stat", label:"Långvarigt stående, böjda eller vridna arbetsställningar", risk:"Belastningsbesvär i nacke, axlar, rygg av statiska arbetsställningar", serious:false, action:"Höj- och sänkbar utrustning, ståmattor, variation och mikropauser i schemat."},
+  {id:"kem", label:"Kemikalier (rengöring, färg, hårkemikalier, lösningsmedel m.m.)", risk:"Hud- och luftvägsbesvär vid hantering av kemiska produkter", serious:true, action:"Förteckning över kemikalier med säkerhetsdatablad, skyddshandskar, god ventilation, riskbedömning per produkt."},
+  {id:"mask", label:"Maskiner, elverktyg eller vassa verktyg", risk:"Skär-, kläm- och klämskador från maskiner och verktyg", serious:true, action:"Skydd på maskiner, regelbunden kontroll, instruktion före användning, personlig skyddsutrustning."},
+  {id:"hojd", label:"Arbete på höjd (stegar, ställningar, tak)", risk:"Fallolyckor vid arbete på höjd", serious:true, action:"Fallskydd, kontrollerade ställningar och stegar, skriftliga arbetsinstruktioner."},
+  {id:"buller", label:"Buller eller vibrationer", risk:"Hörselskador och vibrationsskador", serious:false, action:"Mät/uppskatta nivåer, hörselskydd, bullerdämpning, begränsa exponeringstid."},
+  {id:"bil", label:"Bilkörning i tjänsten", risk:"Trafikolyckor och stress vid körning i tjänsten", serious:true, action:"Planera körningar med marginal, förbud mot mobil under körning, kontroll av fordon."},
+  {id:"hot", label:"Kundkontakt där hot eller våld kan förekomma", risk:"Hot och våld från kunder/allmänhet", serious:true, action:"Rutin för hot och våld, larm/telefon nåbar, utbildning i bemötande, aldrig ensam vid kända risksituationer."},
+  {id:"ensam", label:"Ensamarbete", risk:"Svårt att få hjälp vid olycka, hot eller sjukdom vid ensamarbete", serious:true, action:"Rutin för ensamarbete med kontakt-/larmsystem, bedömning av vilka moment som inte får utföras ensam."},
+  {id:"kvall", label:"Kvälls-, natt- eller helgarbete", risk:"Trötthet och störd återhämtning vid obekväma arbetstider", serious:false, action:"Schemalägg vila mellan pass, följ upp arbetstider på arbetsplatsträffar."},
+  {id:"distans", label:"Distansarbete hemifrån", risk:"Bristande ergonomi och isolering vid distansarbete", serious:false, action:"Checklista för hemarbetsplats, regelbundna avstämningar med chef."},
+  {id:"skarm", label:"Mycket skärmarbete", risk:"Besvär i ögon, nacke och armar vid långvarigt skärmarbete", serious:false, action:"Ergonomisk arbetsplats, synundersökning erbjuds, pauser och variation."},
+  {id:"varme", label:"Värme, kyla eller drag (t.ex. kök, kyl/frys, utomhus)", risk:"Påfrestning av värme, kyla eller drag", serious:false, action:"Lämpliga kläder och skydd, pauser, temperaturreglering där det är möjligt."},
+  {id:"minder", label:"Anställda under 18 år (även feriearbete)", risk:"Minderåriga utför arbete som de inte får utföra", serious:true, action:"Kontrollera AFS 2023:2 kap. 8 vilka arbeten minderåriga får utföra, utse handledare, särskild introduktion."}
+];
+
+/* Industry base risks */
+const INDUSTRIES = {
+  kontor:{label:"Kontor / konsult / IT", risks:[["Hög arbetsbelastning och otydliga prioriteringar",false,"Tydliggör prioriteringar i veckomöten, följ upp arbetsbelastning i medarbetarsamtal."],["Stillasittande och skärmarbete",false,"Höj- och sänkbara skrivbord, pauser, ergonomisk genomgång."]], defaults:["skarm","distans"]},
+  frisor:{label:"Frisör / skönhet / hudvård", risks:[["Hudbesvär av våtarbete och hårkemikalier",true,"Handskar vid färgning och tvätt, handkräm, alternera våtarbete."],["Belastning i axlar och nacke vid klippning",false,"Höj- och sänkbara stolar, ergonomisk sax, pauser mellan kunder."]], defaults:["stat","kem"]},
+  bygg:{label:"Bygg / hantverk / installation", risks:[["Fallolyckor och snubbling på arbetsplatsen",true,"Ordning och reda, fallskydd, kontroll av ställningar."],["Damm (t.ex. kvarts, trä) vid bearbetning",true,"Utsug vid källan, andningsskydd, våtmetoder."]], defaults:["lyft","mask","hojd","buller","bil"]},
+  restaurang:{label:"Restaurang / café / kök", risks:[["Brännskador och skärskador i köket",true,"Skyddshandskar och förkläden, vassa knivar och rätt teknik, första hjälpen-material nära."],["Halkolyckor på våta golv",false,"Halkfria skor, torka upp direkt, skyltning vid golvvård."],["Hög stress vid rusningstid",false,"Bemanna efter beläggning, fördela arbetsuppgifter tydligt."]], defaults:["stat","varme","kvall","kem"]},
+  butik:{label:"Butik / handel", risks:[["Rån, stöld och hot i kassan",true,"Rutin för rån och hot, begränsad kontanthantering, larm."],["Belastning vid varupåfyllning",false,"Rullvagnar, lyft nära kroppen, variation mellan kassa och lager."]], defaults:["lyft","stat","hot","kvall"]},
+  stad:{label:"Städ / fastighetsskötsel", risks:[["Belastningsbesvär vid städning",false,"Ergonomiska redskap med teleskopskaft, variation, introduktion i arbetsteknik."]], defaults:["kem","stat","ensam","bil"]},
+  transport:{label:"Transport / åkeri / bud", risks:[["Olyckor vid lastning och lossning",true,"Lyfthjälpmedel, säkra lastsäkring, synlig klädsel."]], defaults:["bil","lyft","ensam","kvall"]},
+  vard:{label:"Vård / omsorg / assistans (privat)", risks:[["Belastningsskador vid förflyttning av brukare",true,"Lyfthjälpmedel, förflyttningsutbildning, två personer vid tunga förflyttningar."],["Smitta",false,"Basala hygienrutiner, skyddsutrustning."]], defaults:["lyft","hot","ensam","kvall"]},
+  ovrigt:{label:"Annan bransch", risks:[], defaults:[]}
+};
+const COMMON_RISKS = [
+  ["Ohälsosam arbetsbelastning (krav som överstiger resurserna)",false,"Följ upp arbetsbelastning på arbetsplatsträffar, chef stämmer av prioriteringar, se OSA-rutin."],
+  ["Kränkande särbehandling eller konflikter",false,"Rutin för kränkande särbehandling är känd av alla, chef agerar skyndsamt vid signaler."],
+  ["Brand och utrymning",true,"Brandsläckare kontrolleras, utrymningsvägar fria, genomgång av utrymningsplan för alla."]
+];
+
+/* ===== Wizard ===== */
+const $ = id => document.getElementById(id);
+let step = 0;
+const STEPS = 4;
+function init(){
+  $("f_bransch").innerHTML = Object.entries(INDUSTRIES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
+  $("f_uppf").innerHTML = MONTHS.map((m,i)=>`<option ${i===1?"selected":""}>${m}</option>`).join("");
+  $("riskChecks").innerHTML = FACTORS.map(f=>`<label class="chk"><input type="checkbox" value="${f.id}"> <span>${f.label}</span></label>`).join("");
+  $("f_chef").onchange = ()=> $("chefWrap").style.display = $("f_chef").value==="ja"?"block":"none";
+  $("f_so").onchange = ()=> $("soWrap").style.display = $("f_so").value==="ja"?"block":"none";
+  $("f_bransch").onchange = applyDefaults;
+  try { const b = new URLSearchParams(location.search).get("bransch"); if (b && INDUSTRIES[b]) $("f_bransch").value = b; } catch(e) {}
+  applyDefaults();
+  updateNav();
+}
+function applyDefaults(){
+  const d = INDUSTRIES[$("f_bransch").value].defaults;
+  document.querySelectorAll("#riskChecks input").forEach(c=> c.checked = d.includes(c.value));
+}
+function startWizard(){ setTimeout(()=>$("f_namn").focus(),300); }
+function validate(){
+  if(step===0){
+    if(!$("f_namn").value.trim()) return "Fyll i företagets namn.";
+    const n = +$("f_anst").value; if(!(n>=1)) return "Fyll i antal anställda.";
+  }
+  if(step===1 && !$("f_vd").value.trim()) return "Fyll i namnet på den som är ytterst ansvarig.";
+  return "";
+}
+function go(d){
+  if(d>0){ const e = validate(); $("err").textContent = e; if(e) return; }
+  if(d>0 && step===STEPS-1){ build(); return; }
+  step = Math.max(0, Math.min(STEPS-1, step+d));
+  document.querySelectorAll(".step").forEach(s=> s.classList.toggle("active", +s.dataset.step===step));
+  updateNav();
+}
+function updateNav(){
+  $("prev").style.visibility = step===0?"hidden":"visible";
+  $("next").textContent = step===STEPS-1 ? "Skapa min pärm" : "Nästa";
+  $("bar").style.width = ((step+1)/STEPS*100)+"%";
+}
+function editAnswers(){ $("result").style.display="none"; $("wizard").scrollIntoView({behavior:"smooth"}); }
+
+/* ===== Document builder ===== */
+const esc = s => String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function answers(){
+  const factors = [...document.querySelectorAll("#riskChecks input:checked")].map(c=>c.value);
+  return {
+    namn:$("f_namn").value.trim(), ort:$("f_ort").value.trim(), bransch:$("f_bransch").value,
+    anst:+$("f_anst").value, vd:$("f_vd").value.trim(), chef:$("f_chef").value==="ja",
+    chefnamn:$("f_chefnamn").value.trim(), so:$("f_so").value, soname:$("f_soname").value.trim(),
+    fhv:$("f_fhv").value.trim(), apt:$("f_apt").value, uppf:$("f_uppf").value, factors
+  };
+}
+function build(){
+  const a = answers();
+  const html = renderDoc(a);
+  $("docOut").innerHTML = html;
+  $("result").style.display = "block";
+  $("dlWord").disabled = !unlocked;
+  $("dlPdf").disabled = !unlocked;
+  $("result").scrollIntoView({behavior:"smooth"});
+}
+function renderDoc(a){
+  const today = new Date().toLocaleDateString("sv-SE");
+  const ind = INDUSTRIES[a.bransch];
+  const has = id => a.factors.includes(id);
+  const ansvarig = a.chef && a.chefnamn ? a.chefnamn : a.vd;
+  const samverkan = a.so==="ja" ? `skyddsombudet${a.soname?" ("+esc(a.soname)+")":""}` : a.so==="regional" ? "det regionala skyddsombudet och de anställda" : "de anställda";
+  const fhv = a.fhv ? esc(a.fhv) : "extern expertis som anlitas vid behov (till exempel företagshälsovård)";
+  const writtenNote = a.anst>=10
+    ? `Företaget har ${a.anst} anställda. Policy, rutiner, uppgiftsfördelning och årlig uppföljning ska därför vara skriftliga (AFS 2023:1, 7–9 och 14 §§).`
+    : `Företaget har färre än 10 anställda. Riskbedömning och handlingsplan ska ändå alltid vara skriftliga (11 och 13 §§). Övriga delar är frivilliga att dokumentera men rekommenderas.`;
+
+  const risks = [
+    ...ind.risks,
+    ...FACTORS.filter(f=>has(f.id)).map(f=>[f.risk,f.serious,f.action]),
+    ...COMMON_RISKS
+  ];
+
+  let free = `
+  <div class="doc">
+  <h1>Systematiskt arbetsmiljöarbete</h1>
+  <div class="meta"><b>${esc(a.namn)}</b>${a.ort?" · "+esc(a.ort):""} · ${esc(ind.label)} · Upprättad ${today} · Ansvarig: ${esc(a.vd)}</div>
+  <p class="ref">${writtenNote}</p>
+
+  <h3>Innehåll</h3>
+  <ol>
+    <li>Arbetsmiljöpolicy</li><li>Rutin för det systematiska arbetsmiljöarbetet och årshjul</li>
+    <li>Fördelning av arbetsmiljöuppgifter</li><li>Kunskaper, introduktion och arbetsinstruktioner</li>
+    <li>Riskbedömning och handlingsplan</li><li>Rutin vid ohälsa, olycksfall och tillbud</li>
+    <li>Organisatorisk och social arbetsmiljö, inklusive kränkande särbehandling</li>
+    <li>Första hjälpen och krisstöd</li>${has("hot")||has("ensam")?"<li>Hot, våld och ensamarbete</li>":""}
+    <li>Företagshälsovård</li><li>Årlig uppföljning</li>
+  </ol>
+
+  <h2 class="first">1. Arbetsmiljöpolicy</h2>
+  <p class="ref">AFS 2023:1, 7 §</p>
+  <p>På ${esc(a.namn)} ska ingen bli sjuk, skadas eller fara illa av arbetet. Vi vill ha en arbetsplats där alla trivs, känner sig trygga och kan påverka sin arbetssituation.</p>
+  <p>Det innebär att</p>
+  <ul>
+    <li>arbetsmiljöarbetet är en naturlig del av den dagliga verksamheten och omfattar fysiska, organisatoriska och sociala förhållanden,</li>
+    <li>risker undersöks och åtgärdas i första hand vid källan, både löpande och inför förändringar,</li>
+    <li>arbetsbelastningen ska vara rimlig och arbetstiderna ge möjlighet till återhämtning,</li>
+    <li>kränkande särbehandling, trakasserier och diskriminering accepteras inte,</li>
+    <li>alla anställda har kunskap om arbetet och dess risker och får möjlighet att medverka i arbetsmiljöarbetet tillsammans med ${samverkan},</li>
+    <li>vi följer arbetsmiljölagen och Arbetsmiljöverkets föreskrifter som ett minimikrav.</li>
+  </ul>
+  <p>Policyn gås igenom med alla anställda vid introduktion och ses över vid den årliga uppföljningen i ${esc(a.uppf)}.</p>
+  <div class="sign"><div>Ort och datum</div><div>${esc(a.vd)}, ytterst ansvarig</div></div>
+
+  <h2>2. Rutin för det systematiska arbetsmiljöarbetet</h2>
+  <p class="ref">AFS 2023:1, 5, 6, 8 och 11–14 §§</p>
+  <table>
+    <tr><th>Aktivitet</th><th>När</th><th>Hur</th><th>Vem ser till att det blir gjort</th><th>Vem medverkar</th></tr>
+    <tr><td>Arbetsmiljö som stående punkt</td><td>${esc(a.apt)}</td><td>Punkt på arbetsplatsträff/personalmöte, anteckningar sparas</td><td>${esc(ansvarig)}</td><td>Alla anställda${a.so==="ja"?", skyddsombud":""}</td></tr>
+    <tr><td>Skyddsrond / undersökning av arbetsmiljön</td><td>Minst en gång per år och vid behov</td><td>Gå igenom lokaler, utrustning och arbetssätt med checklista</td><td>${esc(ansvarig)}</td><td>${a.so==="ja"?"Skyddsombud":"Anställda"}</td></tr>
+    <tr><td>Riskbedömning</td><td>Årligen och inför förändringar (nya lokaler, maskiner, arbetssätt, bemanning)</td><td>Skriftligt i avsnitt 5</td><td>${esc(ansvarig)}</td><td>Berörda anställda</td></tr>
+    <tr><td>Medarbetarsamtal inklusive arbetsbelastning</td><td>En gång per år</td><td>Enskilt samtal</td><td>${esc(ansvarig)}</td><td>Varje anställd</td></tr>
+    <tr><td>Introduktion av nyanställda</td><td>Vid anställningens start</td><td>Checklista i avsnitt 4</td><td>${esc(ansvarig)}</td><td>Ny medarbetare</td></tr>
+    <tr><td>Utredning av ohälsa, olycksfall och tillbud</td><td>Direkt när det inträffat</td><td>Enligt avsnitt 6</td><td>${esc(ansvarig)}</td><td>Berörda${a.so==="ja"?", skyddsombud":""}</td></tr>
+    <tr><td>Kontroll av genomförda åtgärder</td><td>När åtgärden ska vara klar</td><td>Markeras i handlingsplanen</td><td>Den som är ansvarig för åtgärden</td><td>–</td></tr>
+    <tr><td>Årlig uppföljning</td><td>${esc(a.uppf)} varje år</td><td>Checklista i avsnitt 11</td><td>${esc(a.vd)}</td><td>${a.so==="ja"?"Skyddsombud och anställda":"Anställda"}</td></tr>
+  </table>
+  <h3>Årshjul</h3>
+  <table><tr><th>Månad</th><th>Aktivitet</th></tr>${yearWheel(a)}</table>
+  </div>`;
+
+  let paid = `
+  <div class="doc">
+  <h2>3. Fördelning av arbetsmiljöuppgifter</h2>
+  <p class="ref">AFS 2023:1, 9 § och bilaga 1</p>
+  <p>Arbetsgivaren har alltid det yttersta ansvaret. ${a.chef?"Arbetsmiljöuppgifter fördelas till chef/arbetsledare enligt blanketten nedan.":"I företaget utförs arbetsmiljöuppgifterna av den ytterst ansvarige, eftersom det inte finns chefer under denne."}</p>
+  ${a.chef?`
+  <table>
+    <tr><th>Uppgift</th><th>Fördelas till</th></tr>
+    <tr><td>Genomföra skyddsronder och riskbedömningar inom ansvarsområdet</td><td>${esc(a.chefnamn||"chef/arbetsledare")}</td></tr>
+    <tr><td>Se till att åtgärder i handlingsplanen genomförs och kontrolleras</td><td>${esc(a.chefnamn||"chef/arbetsledare")}</td></tr>
+    <tr><td>Introducera nyanställda och se till att de har kunskap om risker</td><td>${esc(a.chefnamn||"chef/arbetsledare")}</td></tr>
+    <tr><td>Följa upp arbetsbelastning och agera vid signaler om ohälsa eller kränkande särbehandling</td><td>${esc(a.chefnamn||"chef/arbetsledare")}</td></tr>
+    <tr><td>Utreda olycksfall och tillbud samt rapportera till ytterst ansvarig</td><td>${esc(a.chefnamn||"chef/arbetsledare")}</td></tr>
+  </table>
+  <p>Den som tar emot uppgifterna har befogenheter, resurser och kunskaper som behövs. Kan uppgiften inte utföras ska den skriftligt returneras till ${esc(a.vd)}. Den som har uppgifter ska ha tillgång till anmälningar om arbetsskador och information om förebyggande åtgärder, och känna till eventuella krav från Arbetsmiljöverket (bilaga 1).</p>
+  <div class="sign"><div>${esc(a.vd)}, fördelar</div><div>${esc(a.chefnamn||"Chef/arbetsledare")}, tar emot</div><div>Datum</div></div>`:""}
+
+  <h2>4. Kunskaper, introduktion och arbetsinstruktioner</h2>
+  <p class="ref">AFS 2023:1, 10 §</p>
+  <p>Alla anställda ska ha tillräckliga kunskaper om arbetet och riskerna. Där det finns allvarliga risker ska det finnas skriftliga arbetsinstruktioner.</p>
+  <table>
+    <tr><th>Introduktionschecklista</th><th>Klart (datum/sign.)</th></tr>
+    ${["Arbetsmiljöpolicyn och denna pärm","Arbetsuppgifter och vem man frågar","Risker i arbetet enligt riskbedömningen","Skyddsutrustning och hur den används","Brandskydd, utrymningsvägar och återsamlingsplats","Första hjälpen: var materialet finns och vem som kan","Hur man rapporterar tillbud, olycksfall och risker","Rutinen för kränkande särbehandling",
+      ...(has("kem")?["Kemikalier och säkerhetsdatablad"]:[]),...(has("mask")?["Instruktion för maskiner och verktyg"]:[]),...(has("hot")?["Rutin vid hot och våld"]:[]),...(has("ensam")?["Rutin vid ensamarbete"]:[]),...(has("minder")?["Arbeten som minderåriga inte får utföra, och handledare"]:[])]
+      .map(x=>`<tr><td>${x}</td><td></td></tr>`).join("")}
+  </table>
+  ${risks.some(r=>r[1])?`<p><b>Skriftliga arbetsinstruktioner behövs för:</b> ${risks.filter(r=>r[1]).map(r=>esc(r[0].toLowerCase())).join("; ")}.</p>`:""}
+
+  <h2>5. Riskbedömning och handlingsplan</h2>
+  <p class="ref">AFS 2023:1, 11 och 13 §§ – ska alltid dokumenteras skriftligt</p>
+  <p>Riskbedömningen nedan är förifylld utifrån bransch och arbetsförhållanden. Gå igenom den tillsammans med ${samverkan}, stryk det som inte gäller och lägg till det som saknas. Åtgärder som inte genomförs direkt förs in i handlingsplanen med ansvarig och datum.</p>
+  <table>
+    <tr><th>Risk</th><th>Allvarlig?</th><th>Åtgärd</th><th>Ansvarig</th><th>Klart senast</th><th>Kontrollerad (datum)</th></tr>
+    ${risks.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]?"Ja":"Nej"}</td><td>${esc(r[2])}</td><td>${esc(ansvarig)}</td><td></td><td></td></tr>`).join("")}
+    ${"<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>".repeat(3)}
+  </table>
+  <div class="sign"><div>Riskbedömning gjord av</div><div>Medverkande</div><div>Datum</div></div>
+
+  <h2>6. Rutin vid ohälsa, olycksfall och tillbud</h2>
+  <p class="ref">AFS 2023:1, 12 §, arbetsmiljölagen 3 kap. 3 a §, socialförsäkringsbalken 42 kap.</p>
+  <ol>
+    <li>Ge första hjälpen och ring 112 vid behov.</li>
+    <li>Den som är med om eller ser ett tillbud eller olycksfall meddelar ${esc(ansvarig)} samma dag.</li>
+    <li><b>Allvarliga olyckor och allvarliga tillbud</b> anmäls till Arbetsmiljöverket utan dröjsmål via anmalarbetsskada.se. Arbetsplatsen lämnas orörd tills det är klart om Arbetsmiljöverket vill göra en utredning.</li>
+    <li>Arbetsskador (olycksfall, färdolycksfall och arbetssjukdomar) anmäls till Försäkringskassan och Arbetsmiljöverket via anmalarbetsskada.se. Skyddsombudet får en kopia.</li>
+    <li>Orsakerna utreds, med fokus på arbetsförhållandena och inte på enskilda personers skuld.</li>
+    <li>Åtgärder förs in i handlingsplanen i avsnitt 5.</li>
+  </ol>
+  <table><tr><th>Datum</th><th>Vad hände</th><th>Orsak</th><th>Åtgärd</th><th>Anmält (AV/FK)</th></tr>${"<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>".repeat(4)}</table>
+
+  <h2>7. Organisatorisk och social arbetsmiljö</h2>
+  <p class="ref">AFS 2023:2, kapitel 2</p>
+  <h3>Mål</h3>
+  <ul><li>Alla anställda vet vad som förväntas av dem och vad som ska prioriteras när tiden inte räcker.</li><li>Arbetsbelastningen följs upp minst ${esc(a.apt)} och vid medarbetarsamtal.</li><li>Ingen ska utsättas för kränkande särbehandling.</li></ul>
+  <h3>Arbetsbelastning och arbetstid</h3>
+  <p>${esc(ansvarig)} ser till att resurserna är anpassade till kraven, att det är tydligt vilka uppgifter som har prioritet och att arbetstiderna ger möjlighet till återhämtning. Signaler om ohälsosam arbetsbelastning tas upp direkt.</p>
+  <h3>Rutin vid kränkande särbehandling</h3>
+  <ol>
+    <li>Kränkande särbehandling accepteras inte på ${esc(a.namn)}.</li>
+    <li>Den som upplever sig utsatt, eller ser att någon annan blir det, kontaktar ${esc(ansvarig)}${a.chef?` eller ${esc(a.vd)}`:""}${a.so==="ja"?" eller skyddsombudet":""}.</li>
+    <li>Arbetsgivaren agerar skyndsamt: samtal med den utsatta, därefter med övriga berörda. Händelsen utreds och åtgärder vidtas.</li>
+    <li>Den utsatta får stöd, vid behov via ${fhv}.</li>
+    <li>Uppgifter hanteras med respekt för de inblandades integritet.</li>
+  </ol>
+  <p>Rutinen gås igenom med alla anställda vid introduktion och vid den årliga uppföljningen.</p>
+
+  <h2>8. Första hjälpen och krisstöd</h2>
+  <p class="ref">AFS 2023:2, kapitel 4</p>
+  <ul>
+    <li>Första hjälpen-material finns: ______________________ (plats). Kontrolleras vid skyddsronden.</li>
+    <li>Utbildade i första hjälpen/HLR: ______________________. Utbildningen förnyas vart tredje år.</li>
+    <li>Vid allvarliga händelser ordnar ${esc(a.vd)} krisstöd, vid behov via ${fhv}.</li>
+    <li>Viktiga nummer: 112 (larm), 1177 (sjukvårdsrådgivning), 010-210 00 00 (Giftinformationscentralen, vid icke akuta frågor).</li>
+  </ul>
+
+  ${has("hot")||has("ensam")?`
+  <h2>9. Hot, våld och ensamarbete</h2>
+  <p class="ref">AFS 2023:2, kapitel 5 och 6</p>
+  ${has("hot")?`<h3>Hot och våld</h3><ul><li>Risken för hot och våld bedöms i riskbedömningen och förebyggs med säkerhetsrutiner.</li><li>Anställda vet hur de larmar och tillkallar hjälp: ______________________.</li><li>Alla hot- och våldshändelser rapporteras och dokumenteras. Den utsatta får snabbt stöd.</li></ul>`:""}
+  ${has("ensam")?`<h3>Ensamarbete</h3><ul><li>Moment med allvarlig risk utförs inte ensam.</li><li>Den som arbetar ensam kan alltid tillkalla hjälp: ______________________ (telefon/larm/kontaktperson).</li><li>Kontakt tas vid passets början och slut.</li></ul>`:""}`:""}
+
+  <h2>${has("hot")||has("ensam")?"10":"9"}. Företagshälsovård</h2>
+  <p class="ref">AFS 2023:1, 15–16 §§</p>
+  <p>${a.fhv?`Företaget har avtal med ${esc(a.fhv)}.`:"Företaget har inget löpande avtal med företagshälsovård."} När den egna kompetensen inte räcker för arbetsmiljöarbetet eller rehabilitering anlitas ${fhv}. Leverantören får information om de risker och förhållanden som påverkar hälsa och säkerhet.</p>
+
+  <h2>${has("hot")||has("ensam")?"11":"10"}. Årlig uppföljning – ${esc(a.uppf)} ${new Date().getFullYear()+1}</h2>
+  <p class="ref">AFS 2023:1, 14 §${a.anst>=10?" – ska dokumenteras skriftligt":""}</p>
+  <table>
+    <tr><th>Fråga</th><th>Ja/Nej</th><th>Förbättring som behövs</th></tr>
+    ${["Är arbetsmiljöpolicyn aktuell och känd av alla?","Har vi följt rutinen och årshjulet?","Är riskbedömningen uppdaterad, även efter förändringar?","Är åtgärderna i handlingsplanen genomförda och kontrollerade?","Har alla nyanställda fått introduktion?","Har uppgiftsfördelningen fungerat och har mottagarna rätt kunskaper och resurser?","Har ohälsa, olyckor och tillbud utretts och åtgärdats?","Har vi följt upp arbetsbelastning och kränkande särbehandling?","Behöver vi stöd av företagshälsovård?","Har anställda och skyddsombud kunnat medverka?"].map(q=>`<tr><td>${q}</td><td></td><td></td></tr>`).join("")}
+  </table>
+  <div class="sign"><div>${esc(a.vd)}</div><div>${a.so==="ja"?"Skyddsombud":"Anställdas representant"}</div><div>Datum</div></div>
+  <p class="ref" style="margin-top:30px">Pärmen är framtagen med SAM-pärmen som hjälpmedel och utgår från AFS 2023:1, AFS 2023:2 och arbetsmiljölagen. Arbetsgivaren ansvarar för att innehållet stämmer med verksamheten och att arbetet genomförs.</p>
+  </div>`;
+
+  if (unlocked) return free + paid;
+  const link = (u,t)=> u ? `<a class="btn" href="${u}">${t}</a>` : `<button class="btn" disabled title="Betalning öppnar snart">${t} (öppnar snart)</button>`;
+  return free + `<div class="locked">${paid}</div>
+    <div class="paywall noprint">
+      <div>Resten av din pärm är klar</div>
+      <div class="tiers">
+        <div class="tier"><b>Pärmen</b><div class="price">995 kr</div><div class="hint">engångsköp</div>
+          <ul><li>Hela pärmen, anpassad efter ert företag</li><li>Riskbedömning med ${risks.length} förifyllda risker + handlingsplan</li><li>Word och PDF</li></ul>${link(PAYMENT_URL,"Köp pärmen")}</div>
+        <div class="tier pro"><b>Trygg</b><div class="price">1 995 kr/år</div><div class="hint">rekommenderas</div>
+          <ul><li>Allt i Pärmen</li><li>Uppdaterad pärm när reglerna ändras</li><li>Påminnelse och färdig mall inför årlig uppföljning</li><li>Gör om pärmen obegränsat när företaget förändras</li></ul>${link(PAYMENT_URL_PRO,"Välj Trygg")}</div>
+      </div>
+    </div>`;
+}
+function yearWheel(a){
+  const u = MONTHS.indexOf(a.uppf);
+  const rows = {};
+  const add = (m,t)=>{ rows[m]=(rows[m]?rows[m]+"; ":"")+t; };
+  add(u,"Årlig uppföljning av arbetsmiljöarbetet, översyn av policy och rutiner");
+  add((u+1)%12,"Uppdatera riskbedömning och handlingsplan");
+  add((u+3)%12,"Skyddsrond");
+  add((u+5)%12,"Kontroll av brandskydd och första hjälpen-material");
+  add((u+8)%12,"Medarbetarsamtal inklusive arbetsbelastning");
+  add((u+10)%12,"Genomgång av rutin för kränkande särbehandling på arbetsplatsträff");
+  return Object.keys(rows).map(Number).sort((x,y)=>((x-u+12)%12)-((y-u+12)%12)).map(m=>`<tr><td>${MONTHS[m][0].toUpperCase()+MONTHS[m].slice(1)}</td><td>${rows[m]}</td></tr>`).join("");
+}
+function downloadWord(){
+  if(!unlocked) return;
+  const a = answers();
+  const css = `body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:20pt}h2{font-size:15pt;page-break-before:always}h2.first{page-break-before:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px;font-size:10pt;vertical-align:top}th{background:#eee}.ref,.meta{color:#555;font-size:9pt}.sign div{display:inline-block;width:30%;border-top:1px solid #333;margin-right:3%;font-size:9pt}`;
+  const body = $("docOut").innerHTML;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
+  const blob = new Blob(["﻿", html], {type:"application/msword"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `SAM-parm ${a.namn.replace(/[^\p{L}\p{N} _-]/gu,"")}.doc`;
+  document.body.appendChild(link); link.click(); link.remove();
+}
+init();
+</script>
+</body>
+</html>
